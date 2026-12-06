@@ -1,0 +1,49 @@
+databaseChangeLog:
+  # The manager seeded in 05 has a password hash that is public in this
+  # repository, so it is disabled everywhere. Its row is kept so that
+  # existing rentals and payments that reference it stay valid.
+  - changeSet:
+      id: disable-public-seeded-manager
+      author: Denys
+      changes:
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: password
+                  value: "!disabled"
+              - column:
+                  name: is_deleted
+                  valueBoolean: true
+            where: "email = 'manager@gmail.com'"
+  # Known demo logins, created only when the "demo" context is active
+  # (docker-compose enables it). Passwords are listed in the frontend README.
+  - changeSet:
+      id: seed-demo-accounts
+      author: Denys
+      context: demo
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: email, value: "demo.manager@example.com" }
+              - column: { name: first_name, value: "Demo" }
+              - column: { name: last_name, value: "Manager" }
+              - column: { name: password, value: "$2a$10$xGekrp5NF5EtFpb7S29Xy.zasgducZXHZh1nYHSPEP7UvNKjdC1uK" }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: email, value: "demo.customer@example.com" }
+              - column: { name: first_name, value: "Demo" }
+              - column: { name: last_name, value: "Customer" }
+              - column: { name: password, value: "$2a$10$j/v7aXaSjbHHTiqULebHOOg4BtccR1XnIyXhGI4EjnDMK2CUGcTsG" }
+        - insert:
+            tableName: users_roles
+            columns:
+              - column: { name: user_id, valueComputed: "(SELECT id FROM users WHERE email = 'demo.manager@example.com')" }
+              - column: { name: role_id, valueComputed: "(SELECT id FROM roles WHERE name = 'ROLE_MANAGER')" }
+        - insert:
+            tableName: users_roles
+            columns:
+              - column: { name: user_id, valueComputed: "(SELECT id FROM users WHERE email = 'demo.customer@example.com')" }
+              - column: { name: role_id, valueComputed: "(SELECT id FROM roles WHERE name = 'ROLE_CUSTOMER')" }

@@ -94,7 +94,8 @@ The original backend-only version is tagged [`v1.0`](https://github.com/b1gsal/c
 - **Car images:** managers upload a JPEG, PNG or WebP image (up to 5 MB, type checked from the file content) with `POST /cars/{id}/image` and remove it with `DELETE /cars/{id}/image`. Images are served publicly from `GET /images/{file}` with long-lived caching, and `CarResponseDto` includes `imageUrl`. Files are stored on disk behind an `ImageStorage` interface (a named Docker volume in Compose), so another storage such as S3 can be added later.
 - **Deleting a rented car:** `DELETE /cars/{id}` returns `409 Conflict` with a clear message while the car has an active rental.
 - **Idempotent payments:** opening the Stripe success link again returns the already-paid payment instead of failing. Stripe now redirects back to the frontend (`PAYMENT_DOMAIN_URL`).
-- **Fixes and demo data:** rentals of deleted cars and users stay in listings, role updates for unknown users return `404`, and a Liquibase `demo` context (on by default, turn it off with `LIQUIBASE_CONTEXTS`) seeds eight demo cars.
+- **Fixes and demo data:** rentals of deleted cars and users stay in listings, role updates for unknown users return `404`, and a Liquibase `demo` context seeds eight cars and two demo accounts. Docker Compose turns the `demo` context on; other runs use `LIQUIBASE_CONTEXTS=default` unless you set it.
+- **Seeded manager disabled:** the `manager@gmail.com` account from the original migrations had a password hash that is public in this repository. A new changeset disables it in every environment and keeps its rentals and payments.
 
 ## Getting started
 
@@ -150,6 +151,7 @@ Builds application image and runs both MySQL and Spring Boot in Docker container
 ```bash
 docker-compose up --build
 ```
+- **Demo accounts** (created by the `demo` context): manager `demo.manager@example.com` / `manager123`, customer `demo.customer@example.com` / `customer123`. Stripe test card: `4242 4242 4242 4242` with any future date and any CVC.
 - **Application URL:** `http://localhost:8080`
 - **Swagger Documentation:** `http://localhost:8080/swagger-ui/index.html`
 - **Health Check:** `http://localhost:8080/actuator/health`
@@ -161,8 +163,9 @@ docker-compose up -d mysql
 ```
 2. Launch [CarSharingServiceApplication.java](src/main/java/com/github/b1gsal/carsharingservice/CarSharingServiceApplication.java) directly from IntelliJ IDEA or run:
 ```bash
-./mvnw spring-boot:run
+LIQUIBASE_CONTEXTS=demo ./mvnw spring-boot:run
 ```
+Leave out `LIQUIBASE_CONTEXTS=demo` to start without the demo cars and accounts.
 - **Application URL:** `http://localhost:8080`
 - **Swagger Documentation:** `http://localhost:8080/swagger-ui/index.html`
 
