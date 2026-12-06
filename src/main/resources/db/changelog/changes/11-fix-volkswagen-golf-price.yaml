@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: fix-volkswagen-golf-price
+      author: Denys
+      context: demo
+      changes:
+        - update:
+            tableName: cars
+            columns:
+              - column:
+                  name: daily_fee
+                  valueNumeric: "49.00"
+            where: "brand = 'Volkswagen' AND model = 'Golf'"
