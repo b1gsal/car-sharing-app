@@ -115,6 +115,11 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Can't find payment with sessionId " + sessionId));
 
+        // The success page can be reloaded or revisited: confirm and notify only once.
+        if (payment.getStatus() == Payment.Status.PAID) {
+            return paymentMapper.toDto(payment);
+        }
+
         try {
             Session session = Session.retrieve(sessionId);
             if ("paid".equalsIgnoreCase(session.getPaymentStatus())) {
