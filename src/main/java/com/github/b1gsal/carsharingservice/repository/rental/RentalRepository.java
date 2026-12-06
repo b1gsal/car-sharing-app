@@ -9,25 +9,24 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/**
+ * Listing and lookup queries deliberately avoid fetching car/user: those associations are
+ * soft-deletable (@SQLRestriction), and a fetch join would silently drop rentals whose car or
+ * user was deleted. The response DTO only needs their ids, which lazy proxies provide.
+ */
 public interface RentalRepository extends JpaRepository<Rental, Long> {
     boolean existsByUserIdAndActualReturnDateIsNull(Long userId);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Page<Rental> findByUserIdAndActualReturnDateIsNotNull(Long userId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Page<Rental> findByUserIdAndActualReturnDateIsNull(Long userId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Page<Rental> findByUserId(Long actualUserId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Page<Rental> findByActualReturnDateIsNull(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Page<Rental> findByActualReturnDateIsNotNull(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"car", "user"})
     Optional<Rental> findByIdAndUserId(Long id, Long userId);
 
     @EntityGraph(attributePaths = {"car", "user"})

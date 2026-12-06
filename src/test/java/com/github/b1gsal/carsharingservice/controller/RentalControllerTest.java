@@ -164,4 +164,34 @@ class RentalControllerTest extends CustomMySqlContainer {
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].id").value(10));
     }
+
+    @Test
+    @DisplayName("Rentals of a soft-deleted car stay visible to their customer")
+    @Sql(scripts = {
+            "classpath:database/rentals/clean-rentals-table.sql",
+            "classpath:database/cars/clean-cars-table.sql",
+            "classpath:database/users/clean-users-table.sql",
+            "classpath:database/users/add-two-users.sql",
+            "classpath:database/cars/add-two-cars.sql",
+            "classpath:database/rentals/add-only-two-rentals.sql",
+            "classpath:database/cars/soft-delete-car-1.sql"
+    }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/rentals/clean-rentals-table.sql",
+            "classpath:database/cars/clean-cars-table.sql",
+            "classpath:database/users/clean-users-table.sql"
+    }, executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @WithUserDetails("customer@example.com")
+    void getRentals_carSoftDeleted_shouldStillReturnRental() throws Exception {
+        mockMvc.perform(get("/rentals")
+                        .param("is_active", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(10))
+                .andExpect(jsonPath("$.content[0].carId").value(1));
+
+        mockMvc.perform(get("/rentals/10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.carId").value(1));
+    }
 }
