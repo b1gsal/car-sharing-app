@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.List;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -100,5 +101,19 @@ class JwtUtilTest {
         String actualEmail = jwtUtil.getEmail(token);
 
         assertThat(actualEmail).isEqualTo(expectedEmail);
+    }
+
+    @Test
+    @DisplayName("Generate token - with roles - should put roles claim into token")
+    void generateToken_withRoles_shouldContainRolesClaim() {
+        SecretKey secret = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
+        String token = jwtUtil.generateToken("manager@example.com", List.of("ROLE_MANAGER"));
+
+        List<Object> roles = Jwts.parser().verifyWith(secret).build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get(JwtUtil.ROLES_CLAIM, List.class);
+
+        assertThat(roles).containsExactly((Object) "ROLE_MANAGER");
     }
 }
