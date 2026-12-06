@@ -1,0 +1,82 @@
+databaseChangeLog:
+  - changeSet:
+      id: fix-volkswagen-golf-type
+      author: Denys
+      context: demo
+      changes:
+        - update:
+            tableName: cars
+            columns:
+              - column:
+                  name: type
+                  value: HATCHBACK
+            where: "brand = 'Volkswagen' AND model = 'Golf'"
+  - changeSet:
+      id: seed-demo-cars
+      author: Denys
+      context: demo
+      changes:
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Skoda" }
+              - column: { name: model, value: "Octavia Combi" }
+              - column: { name: type, value: "UNIVERSAL" }
+              - column: { name: daily_fee, valueNumeric: "39.00" }
+              - column: { name: inventory, valueNumeric: "6" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Toyota" }
+              - column: { name: model, value: "Corolla" }
+              - column: { name: type, value: "SEDAN" }
+              - column: { name: daily_fee, valueNumeric: "45.00" }
+              - column: { name: inventory, valueNumeric: "8" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Mini" }
+              - column: { name: model, value: "Cooper S" }
+              - column: { name: type, value: "HATCHBACK" }
+              - column: { name: daily_fee, valueNumeric: "59.00" }
+              - column: { name: inventory, valueNumeric: "4" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Volvo" }
+              - column: { name: model, value: "V90" }
+              - column: { name: type, value: "UNIVERSAL" }
+              - column: { name: daily_fee, valueNumeric: "95.00" }
+              - column: { name: inventory, valueNumeric: "3" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "BMW" }
+              - column: { name: model, value: "5 Series" }
+              - column: { name: type, value: "SEDAN" }
+              - column: { name: daily_fee, valueNumeric: "129.00" }
+              - column: { name: inventory, valueNumeric: "3" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Tesla" }
+              - column: { name: model, value: "Model Y" }
+              - column: { name: type, value: "SUV" }
+              - column: { name: daily_fee, valueNumeric: "115.00" }
+              - column: { name: inventory, valueNumeric: "5" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Porsche" }
+              - column: { name: model, value: "Cayenne" }
+              - column: { name: type, value: "SUV" }
+              - column: { name: daily_fee, valueNumeric: "249.00" }
+              - column: { name: inventory, valueNumeric: "2" }
+        - insert:
+            tableName: cars
+            columns:
+              - column: { name: brand, value: "Porsche" }
+              - column: { name: model, value: "Taycan" }
+              - column: { name: type, value: "SEDAN" }
+              - column: { name: daily_fee, valueNumeric: "289.00" }
+              - column: { name: inventory, valueNumeric: "1" }

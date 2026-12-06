@@ -6,7 +6,9 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Date;
+import java.util.List;
 import java.util.function.Function;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class JwtUtil {
+    public static final String ROLES_CLAIM = "roles";
 
     @Value("${jwt.expiration}")
     private Long expiration;
@@ -25,8 +28,13 @@ public class JwtUtil {
     }
 
     public String generateToken(String email) {
+        return generateToken(email, List.of());
+    }
+
+    public String generateToken(String email, Collection<String> roles) {
         return Jwts.builder()
                 .subject(email)
+                .claim(ROLES_CLAIM, List.copyOf(roles))
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(secret)

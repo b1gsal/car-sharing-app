@@ -37,4 +37,9 @@ public class Car {
     private BigDecimal dailyFee;
     @Column(nullable = false)
     private boolean isDeleted;
+    /**
+     * Storage key of the car's image, e.g. {@code 3f2c...e1.png}; null when there is none.
+     */
+    @Column(name = "image_file", length = 64)
+    private String imageFile;
 }

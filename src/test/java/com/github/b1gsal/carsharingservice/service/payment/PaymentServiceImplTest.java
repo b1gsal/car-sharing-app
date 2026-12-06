@@ -338,6 +338,33 @@ class PaymentServiceImplTest {
     }
 
     @Test
+    @DisplayName("Process successful payment - already PAID - should return it without Stripe call or notification")
+    void processSuccessfulPayment_alreadyPaid_shouldBeIdempotent() {
+        String sessionId = "sess_paid";
+        Payment payment = new Payment();
+        payment.setId(1L);
+        payment.setSessionId(sessionId);
+        payment.setStatus(Payment.Status.PAID);
+
+        PaymentResponseDto expected = new PaymentResponseDto(
+                1L, Payment.Status.PAID, Payment.Type.PAYMENT, 100L, "url", sessionId, new BigDecimal("90.00")
+        );
+
+        when(paymentRepository.findBySessionId(sessionId)).thenReturn(Optional.of(payment));
+        when(paymentMapper.toDto(payment)).thenReturn(expected);
+
+        try (MockedStatic<Session> mockedSession = mockStatic(Session.class)) {
+            PaymentResponseDto actual = paymentService.processSuccessfulPayment(sessionId);
+
+            assertThat(actual).isEqualTo(expected);
+            mockedSession.verifyNoInteractions();
+        }
+
+        verify(paymentRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
     @DisplayName("Process successful payment - session not paid on Stripe - should throw PaymentException")
     void processSuccessfulPayment_unpaidStripeSession_shouldThrowPaymentException() {
         String sessionId = "sess_123";

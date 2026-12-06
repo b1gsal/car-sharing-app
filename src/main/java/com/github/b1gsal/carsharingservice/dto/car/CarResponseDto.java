@@ -9,6 +9,10 @@ public record CarResponseDto(
         String brand,
         Type type,
         BigDecimal dailyFee,
-        Integer inventory
+        Integer inventory,
+        /**
+         * Path of the car image on this API, e.g. /images/{key}; null when there is none.
+         */
+        String imageUrl
 ) {
 }

@@ -40,6 +40,7 @@ erDiagram
         int inventory
         varchar type
         decimal daily_fee
+        varchar image_file
         bit is_deleted
     }
     rentals {
@@ -84,6 +85,18 @@ Stripe payment checkout session creation, payment verification (`success`/`cance
 - **[OverdueRentalScheduler.java](src/main/java/com/github/b1gsal/carsharingservice/scheduler/OverdueRentalScheduler.java)** — Scheduled daily check for unreturned overdue cars with Telegram alert broadcast.
 - **[ExpiredPaymentScheduler.java](src/main/java/com/github/b1gsal/carsharingservice/scheduler/ExpiredPaymentScheduler.java)** — Scheduled periodic check for expired Stripe sessions to mark them as `EXPIRED`.
 
+## Frontend
+A web client for this API lives in a separate repository: **[b1gsal/car-sharing-frontend](https://github.com/b1gsal/car-sharing-frontend)** (Angular, Tailwind CSS). It covers the catalog, car pages with booking and Stripe checkout, the customer account and a manager panel. See its README for screenshots and how to run both together.
+
+The original backend-only version is tagged [`v1.0`](https://github.com/b1gsal/car-sharing-app/tree/v1.0). These backend changes were made for the frontend:
+- **CORS:** browser calls are allowed from the origins in `CORS_ALLOWED_ORIGINS` (default `http://localhost:4200`). Anonymous calls to protected endpoints now get `401` instead of `403`.
+- **Roles in the JWT:** tokens carry a `roles` claim (for example `["ROLE_MANAGER"]`), so the client can show manager tools without an extra request. The signing key comes from `JWT_SECRET` and the token lifetime from `JWT_EXPIRATION_MS` (24 hours by default).
+- **Car images:** managers upload a JPEG, PNG or WebP image (up to 5 MB, type checked from the file content) with `POST /cars/{id}/image` and remove it with `DELETE /cars/{id}/image`. Images are served publicly from `GET /images/{file}` with long-lived caching, and `CarResponseDto` includes `imageUrl`. Files are stored on disk behind an `ImageStorage` interface (a named Docker volume in Compose), so another storage such as S3 can be added later.
+- **Deleting a rented car:** `DELETE /cars/{id}` returns `409 Conflict` with a clear message while the car has an active rental.
+- **Idempotent payments:** opening the Stripe success link again returns the already-paid payment instead of failing. Stripe now redirects back to the frontend (`PAYMENT_DOMAIN_URL`).
+- **Fixes and demo data:** rentals of deleted cars and users stay in listings, role updates for unknown users return `404`, and a Liquibase `demo` context seeds eight cars and two demo accounts. Docker Compose turns the `demo` context on; other runs use `LIQUIBASE_CONTEXTS=default` unless you set it.
+- **Seeded manager disabled:** the `manager@gmail.com` account from the original migrations had a password hash that is public in this repository. A new changeset disables it in every environment and keeps its rentals and payments.
+
 ## Getting started
 
 ### Requirements
@@ -116,7 +129,14 @@ MYSQLDB_ROOT_PASSWORD=root
 STRIPE_SECRET_KEY=your_stripe_secret_key_here
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
 TELEGRAM_CHAT_ID=your_telegram_chat_id_here
+
+# Required: HMAC key for signing JWTs, at least 64 bytes. Generate with: openssl rand -hex 64
+JWT_SECRET=your_jwt_secret_here
+JWT_EXPIRATION_MS=86400000
+PAYMENT_DOMAIN_URL=http://localhost:4200
+CORS_ALLOWED_ORIGINS=http://localhost:4200
 ```
+The application doesn't start without `JWT_SECRET`.
 
 ### 3. Build the project
 Compile the application and package it:
@@ -131,6 +151,7 @@ Builds application image and runs both MySQL and Spring Boot in Docker container
 ```bash
 docker-compose up --build
 ```
+- **Demo accounts** (created by the `demo` context): manager `demo.manager@example.com` / `manager123`, customer `demo.customer@example.com` / `customer123`. Stripe test card: `4242 4242 4242 4242` with any future date and any CVC.
 - **Application URL:** `http://localhost:8080`
 - **Swagger Documentation:** `http://localhost:8080/swagger-ui/index.html`
 - **Health Check:** `http://localhost:8080/actuator/health`
@@ -142,8 +163,9 @@ docker-compose up -d mysql
 ```
 2. Launch [CarSharingServiceApplication.java](src/main/java/com/github/b1gsal/carsharingservice/CarSharingServiceApplication.java) directly from IntelliJ IDEA or run:
 ```bash
-./mvnw spring-boot:run
+LIQUIBASE_CONTEXTS=demo ./mvnw spring-boot:run
 ```
+Leave out `LIQUIBASE_CONTEXTS=demo` to start without the demo cars and accounts.
 - **Application URL:** `http://localhost:8080`
 - **Swagger Documentation:** `http://localhost:8080/swagger-ui/index.html`
 

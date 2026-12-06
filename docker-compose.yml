@@ -29,9 +29,18 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      PAYMENT_DOMAIN_URL: ${PAYMENT_DOMAIN_URL:-http://localhost:4200}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      LIQUIBASE_CONTEXTS: ${LIQUIBASE_CONTEXTS:-demo}
+      IMAGES_DIR: /app/data/images
+    volumes:
+      - car_images:/app/data/images
     depends_on:
       mysql:
         condition: service_healthy
 
 volumes:
   mysql_data:
+  car_images:

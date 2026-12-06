@@ -34,3 +34,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local car image storage ###
+/data/
+
+### Local tooling ###
+.playwright-mcp/
+.claude/settings.local.json

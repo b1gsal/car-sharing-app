@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.List;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,7 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class JwtUtilTest {
     private static final String SECRET_STRING =
-            "f9020jj39fn32b8d38n3290#ld3NWDW2289(&729&FGFUV&CF*^F*&*G@(G*D2gdg29I@VD(@(D@(VD";
+            "test-only-jwt-secret-do-not-use-in-production-0123456789abcdefghijklmnopqrstuv";
     private static final Long EXPIRATION = 300000L;
 
     private JwtUtil jwtUtil;
@@ -100,5 +101,19 @@ class JwtUtilTest {
         String actualEmail = jwtUtil.getEmail(token);
 
         assertThat(actualEmail).isEqualTo(expectedEmail);
+    }
+
+    @Test
+    @DisplayName("Generate token - with roles - should put roles claim into token")
+    void generateToken_withRoles_shouldContainRolesClaim() {
+        SecretKey secret = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(StandardCharsets.UTF_8));
+        String token = jwtUtil.generateToken("manager@example.com", List.of("ROLE_MANAGER"));
+
+        List<Object> roles = Jwts.parser().verifyWith(secret).build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get(JwtUtil.ROLES_CLAIM, List.class);
+
+        assertThat(roles).containsExactly((Object) "ROLE_MANAGER");
     }
 }

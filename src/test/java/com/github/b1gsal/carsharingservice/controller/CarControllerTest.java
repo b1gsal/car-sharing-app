@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
@@ -79,7 +80,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                5
+                5,
+                null
         );
         String jsonRequest = objectMapper.writeValueAsString(carRequestDto);
         MvcResult result = mockMvc.perform(
@@ -114,7 +116,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                5
+                5,
+                null
         );
         MvcResult result = mockMvc.perform(get("/cars/1"))
                 .andExpect(status().isOk())
@@ -164,7 +167,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Mazda",
                 Type.SUV,
                 new BigDecimal("35.00"),
-                2
+                2,
+                null
         );
         String requestValue = objectMapper.writeValueAsString(carUpdateDto);
         MvcResult result = mockMvc.perform(put("/cars/2")
@@ -175,5 +179,31 @@ class CarControllerTest extends CustomMySqlContainer {
         String contentAsString = result.getResponse().getContentAsString();
         CarResponseDto actual = objectMapper.readValue(contentAsString, CarResponseDto.class);
         assertThat(actual).isEqualTo(expected);
+    }
+
+    @WithMockUser(username = "Manager", roles = {"MANAGER"})
+    @Test
+    @DisplayName("Delete car with an active rental - should return 409 and keep the car")
+    @Sql(scripts = {
+            "classpath:database/rentals/clean-rentals-table.sql",
+            "classpath:database/cars/clean-cars-table.sql",
+            "classpath:database/users/clean-users-table.sql",
+            "classpath:database/users/add-two-users.sql",
+            "classpath:database/cars/add-two-cars.sql",
+            "classpath:database/rentals/add-only-two-rentals.sql"
+    }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/rentals/clean-rentals-table.sql",
+            "classpath:database/cars/clean-cars-table.sql",
+            "classpath:database/users/clean-users-table.sql"
+    }, executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    void deleteById_carWithActiveRental_shouldReturnConflict() throws Exception {
+        mockMvc.perform(delete("/cars/1"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string(
+                        "Can't delete car with id 1: it has an active rental."
+                                + " Delete it after the car is returned."));
+        mockMvc.perform(get("/cars/1"))
+                .andExpect(status().isOk());
     }
 }

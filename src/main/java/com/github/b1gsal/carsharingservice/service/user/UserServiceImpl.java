@@ -5,6 +5,7 @@ import com.github.b1gsal.carsharingservice.dto.user.UserRegisterRequestDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserResponseDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserResponseWithRoleDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserUpdateDto;
+import com.github.b1gsal.carsharingservice.exception.EntityNotFoundException;
 import com.github.b1gsal.carsharingservice.exception.RegistrationException;
 import com.github.b1gsal.carsharingservice.mapper.UserMapper;
 import com.github.b1gsal.carsharingservice.model.Role;
@@ -58,10 +59,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseWithRoleDto updateRole(Long id, RoleNameDto roleNameDto) {
         User user = userRepository.findById(id).orElseThrow(
-                () -> new UsernameNotFoundException("Can't find user with id " + id));
+                () -> new EntityNotFoundException("Can't find user with id " + id));
         RoleName roleName = RoleName.valueOf(roleNameDto.roleName());
         Role role = roleRepository.findByName(roleName).orElseThrow(
-                () -> new UsernameNotFoundException("Can't find role by role name " + roleName));
+                () -> new EntityNotFoundException("Can't find role by role name " + roleName));
         user.getRoles().clear();
         user.getRoles().add(role);
         return userMapper.toDtoWithRoles(user);
