@@ -14,6 +14,7 @@ import com.github.b1gsal.carsharingservice.dto.user.UserRegisterRequestDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserResponseDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserResponseWithRoleDto;
 import com.github.b1gsal.carsharingservice.dto.user.UserUpdateDto;
+import com.github.b1gsal.carsharingservice.exception.EntityNotFoundException;
 import com.github.b1gsal.carsharingservice.exception.RegistrationException;
 import com.github.b1gsal.carsharingservice.mapper.UserMapper;
 import com.github.b1gsal.carsharingservice.model.Role;
@@ -222,14 +223,14 @@ class UserServiceImplTest {
     }
 
     @Test
-    @DisplayName("Update role - invalid user id - should throw UsernameNotFoundException")
-    void updateRole_invalidUserId_shouldThrowUsernameNotFoundException() {
+    @DisplayName("Update role - invalid user id - should throw EntityNotFoundException")
+    void updateRole_invalidUserId_shouldThrowEntityNotFoundException() {
         Long userId = 99L;
         RoleNameDto roleNameDto = new RoleNameDto("ROLE_MANAGER");
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> userService.updateRole(userId, roleNameDto));
+        assertThrows(EntityNotFoundException.class, () -> userService.updateRole(userId, roleNameDto));
 
         verify(userRepository, times(1)).findById(userId);
         verifyNoMoreInteractions(userRepository);
@@ -324,8 +325,8 @@ class UserServiceImplTest {
     }
 
     @Test
-    @DisplayName("Update role - role not found in DB - should throw UsernameNotFoundException")
-    void updateRole_roleNotFound_shouldThrowUsernameNotFoundException() {
+    @DisplayName("Update role - role not found in DB - should throw EntityNotFoundException")
+    void updateRole_roleNotFound_shouldThrowEntityNotFoundException() {
         Long userId = 10L;
         RoleNameDto roleNameDto = new RoleNameDto("ROLE_MANAGER");
 
@@ -335,7 +336,7 @@ class UserServiceImplTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(roleRepository.findByName(RoleName.ROLE_MANAGER)).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> userService.updateRole(userId, roleNameDto));
+        assertThrows(EntityNotFoundException.class, () -> userService.updateRole(userId, roleNameDto));
 
         verify(userRepository, times(1)).findById(userId);
         verify(roleRepository, times(1)).findByName(RoleName.ROLE_MANAGER);
