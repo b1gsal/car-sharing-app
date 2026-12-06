@@ -34,3 +34,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local car image storage ###
+/data/

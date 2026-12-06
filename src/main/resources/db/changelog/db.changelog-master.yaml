@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/changes/10-seed-demo-cars.yaml
   - include:
       file: db/changelog/changes/11-fix-volkswagen-golf-price.yaml
+  - include:
+      file: db/changelog/changes/12-add-car-image-column.yaml

@@ -80,7 +80,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                5
+                5,
+                null
         );
         String jsonRequest = objectMapper.writeValueAsString(carRequestDto);
         MvcResult result = mockMvc.perform(
@@ -115,7 +116,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                5
+                5,
+                null
         );
         MvcResult result = mockMvc.perform(get("/cars/1"))
                 .andExpect(status().isOk())
@@ -165,7 +167,8 @@ class CarControllerTest extends CustomMySqlContainer {
                 "Mazda",
                 Type.SUV,
                 new BigDecimal("35.00"),
-                2
+                2,
+                null
         );
         String requestValue = objectMapper.writeValueAsString(carUpdateDto);
         MvcResult result = mockMvc.perform(put("/cars/2")

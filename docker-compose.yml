@@ -32,9 +32,13 @@ services:
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       PAYMENT_DOMAIN_URL: ${PAYMENT_DOMAIN_URL:-http://localhost:4200}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      IMAGES_DIR: /app/data/images
+    volumes:
+      - car_images:/app/data/images
     depends_on:
       mysql:
         condition: service_healthy
 
 volumes:
   mysql_data:
+  car_images:

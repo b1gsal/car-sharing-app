@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-car-image-column
+      author: Denys
+      changes:
+        - addColumn:
+            tableName: cars
+            columns:
+              - column:
+                  name: image_file
+                  type: varchar(64)

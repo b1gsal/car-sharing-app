@@ -80,7 +80,8 @@ class CarServiceImplTest {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                3);
+                3,
+                null);
 
         when(carMapper.toModel(carRequestDto)).thenReturn(car);
         when(carRepository.save(car)).thenReturn(savedCar);
@@ -117,7 +118,8 @@ class CarServiceImplTest {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                3);
+                3,
+                null);
 
         when(carRepository.findById(carId)).thenReturn(Optional.of(carFromDb));
         when(carMapper.toDto(carFromDb)).thenReturn(carResponseDto);
@@ -208,7 +210,8 @@ class CarServiceImplTest {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                4);
+                4,
+                null);
 
         doAnswer(invocation -> {
             CarUpdateDto sourceDto = invocation.getArgument(1);
@@ -275,7 +278,8 @@ class CarServiceImplTest {
                 "Skoda",
                 Type.SEDAN,
                 new BigDecimal("30.00"),
-                3
+                3,
+                null
         );
 
         Page<Car> carPage = new PageImpl<>(List.of(car), pageable, 1);

@@ -52,7 +52,7 @@ public class SecurityConfig {
                                         "/payments/cancel",
                                         "/actuator/health")
                                 .permitAll()
-                                .requestMatchers(HttpMethod.GET, "/cars", "/cars/**")
+                                .requestMatchers(HttpMethod.GET, "/cars", "/cars/**", "/images/**")
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated()
