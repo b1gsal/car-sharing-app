@@ -15,7 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class JwtUtilTest {
     private static final String SECRET_STRING =
-            "f9020jj39fn32b8d38n3290#ld3NWDW2289(&729&FGFUV&CF*^F*&*G@(G*D2gdg29I@VD(@(D@(VD";
+            "test-only-jwt-secret-do-not-use-in-production-0123456789abcdefghijklmnopqrstuv";
     private static final Long EXPIRATION = 300000L;
 
     private JwtUtil jwtUtil;
