@@ -42,6 +42,11 @@ public class CustomGlobalExceptionHandler {
                 HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(CarInUseException.class)
+    public ResponseEntity<String> handleCarInUseException(CarInUseException exception) {
+        return new ResponseEntity<>(exception.getMessage(), HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<String> handleBadCredentialsException(
             BadCredentialsException exception) {

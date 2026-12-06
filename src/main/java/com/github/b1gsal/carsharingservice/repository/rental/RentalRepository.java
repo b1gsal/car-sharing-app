@@ -17,6 +17,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface RentalRepository extends JpaRepository<Rental, Long> {
     boolean existsByUserIdAndActualReturnDateIsNull(Long userId);
 
+    boolean existsByCarIdAndActualReturnDateIsNull(Long carId);
+
     Page<Rental> findByUserIdAndActualReturnDateIsNotNull(Long userId, Pageable pageable);
 
     Page<Rental> findByUserIdAndActualReturnDateIsNull(Long userId, Pageable pageable);

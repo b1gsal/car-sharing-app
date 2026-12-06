@@ -3,11 +3,13 @@ package com.github.b1gsal.carsharingservice.service.car;
 import com.github.b1gsal.carsharingservice.dto.car.CarRequestDto;
 import com.github.b1gsal.carsharingservice.dto.car.CarResponseDto;
 import com.github.b1gsal.carsharingservice.dto.car.CarUpdateDto;
+import com.github.b1gsal.carsharingservice.exception.CarInUseException;
 import com.github.b1gsal.carsharingservice.exception.EntityNotFoundException;
 import com.github.b1gsal.carsharingservice.mapper.CarMapper;
 import com.github.b1gsal.carsharingservice.model.Car;
 import com.github.b1gsal.carsharingservice.model.Type;
 import com.github.b1gsal.carsharingservice.repository.car.CarRepository;
+import com.github.b1gsal.carsharingservice.repository.rental.RentalRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +39,9 @@ class CarServiceImplTest {
 
     @Mock
     private CarMapper carMapper;
+
+    @Mock
+    private RentalRepository rentalRepository;
 
     @InjectMocks
     private CarServiceImpl carService;
@@ -154,6 +159,7 @@ class CarServiceImplTest {
     @DisplayName("Delete car - valid id - should delete car by id")
     void deleteById_validId_shouldDeleteCar() {
         Long id = 1L;
+        when(rentalRepository.existsByCarIdAndActualReturnDateIsNull(id)).thenReturn(false);
 
         carService.deleteById(id);
 
@@ -161,6 +167,18 @@ class CarServiceImplTest {
 
         verifyNoMoreInteractions(carRepository);
         verifyNoInteractions(carMapper);
+    }
+
+    @Test
+    @DisplayName("Delete car - car has an active rental - should throw CarInUseException and keep the car")
+    void deleteById_activeRental_shouldThrowCarInUseException() {
+        Long id = 1L;
+        when(rentalRepository.existsByCarIdAndActualReturnDateIsNull(id)).thenReturn(true);
+
+        CarInUseException exception = assertThrows(CarInUseException.class, () -> carService.deleteById(id));
+
+        assertThat(exception.getMessage()).contains("active rental");
+        verifyNoInteractions(carRepository, carMapper);
     }
 
     @Test
